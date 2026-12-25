@@ -35,6 +35,21 @@ npm start
 
 La sesión se guarda en `auth_info_baileys/`; el saldo y el inventario, en `data/economy.json`. Haz copias privadas si quieres conservarlos.
 
+## 📱 Instalar en Termux
+
+Instala Termux desde F-Droid o desde sus [versiones oficiales en GitHub](https://github.com/termux/termux-app/releases); evita la versión desactualizada de Google Play. Abre Termux y ejecuta:
+
+```bash
+pkg update && pkg upgrade
+pkg install git nodejs-lts ffmpeg
+git clone https://github.com/brizna-dev/kirara-BOT.git
+cd kirara-BOT
+npm ci
+npm start
+```
+
+Comprueba que `node --version` muestre Node.js 20 o superior. Sigue las instrucciones de emparejamiento de arriba. `npm start` mantiene el bot en primer plano: deja Termux abierto mientras lo uses. La sesión y los datos quedan en el directorio del proyecto; no los compartas.
+
 ## 🎨 Crear stickers
 
 - Envía una imagen con `!sticker` como texto del mensaje, **o**
