@@ -1,0 +1,18 @@
+{
+  "name": "kirara-bot",
+  "version": "1.0.0",
+  "description": "Bot de WhatsApp con emparejamiento por código y comandos en español",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/bot.js",
+    "banner": "node scripts/generate-banner.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.3.1"
+  }
+}

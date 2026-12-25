@@ -1,0 +1,6 @@
+node_modules/
+auth_info_baileys/
+data/economy.json
+data/*.tmp
+.env
+.DS_Store
