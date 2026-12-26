@@ -91,6 +91,96 @@ export class Economy {
     return { ok: true, item, balance: user.balance };
   }
 
+  deposit(jid, amount) {
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) {
+      return { ok: false, reason: "invalid_amount" };
+    }
+    const user = this.#user(jid);
+    if (user.balance < amount) return { ok: false, reason: "insufficient_funds" };
+    user.balance -= amount;
+    user.bank += amount;
+    this.#save();
+    return { ok: true, balance: user.balance, bank: user.bank };
+  }
+
+  withdraw(jid, amount) {
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) {
+      return { ok: false, reason: "invalid_amount" };
+    }
+    const user = this.#user(jid);
+    if (user.bank < amount) return { ok: false, reason: "insufficient_funds" };
+    user.bank -= amount;
+    user.balance += amount;
+    this.#save();
+    return { ok: true, balance: user.balance, bank: user.bank };
+  }
+
+  sell(jid, itemId, count = 1) {
+    const item = SHOP_ITEMS[itemId];
+    if (!item || !Number.isSafeInteger(count) || count < 1) return { ok: false, reason: "invalid_item" };
+    const user = this.#user(jid);
+    const owned = user.inventory.filter((id) => id === itemId).length;
+    if (owned < count) return { ok: false, reason: "not_owned" };
+    let remaining = count;
+    user.inventory = user.inventory.filter((id) => {
+      if (id !== itemId || remaining === 0) return true;
+      remaining--;
+      return false;
+    });
+    const reward = Math.floor(item.price * count / 2);
+    user.balance += reward;
+    this.#save();
+    return { ok: true, reward, balance: user.balance };
+  }
+
+  activity(jid, activity, cooldown, minReward, maxReward, now = Date.now()) {
+    const user = this.#user(jid);
+    const lastClaim = user.lastActivities[activity] || 0;
+    const remaining = lastClaim === 0 ? 0 : cooldown - (now - lastClaim);
+    if (remaining > 0) return { ok: false, remaining };
+    const reward = randomInt(minReward, maxReward + 1);
+    user.balance += reward;
+    user.lastActivities[activity] = now;
+    this.#save();
+    return { ok: true, reward, balance: user.balance };
+  }
+
+  bet(jid, amount, won) {
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) {
+      return { ok: false, reason: "invalid_amount" };
+    }
+    const user = this.#user(jid);
+    if (user.balance < amount) return { ok: false, reason: "insufficient_funds" };
+    user.balance += won ? amount : -amount;
+    this.#save();
+    return { ok: true, balance: user.balance, won };
+  }
+
+  loan(jid, amount) {
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 5_000) {
+      return { ok: false, reason: "invalid_amount" };
+    }
+    const user = this.#user(jid);
+    if (user.loan > 0) return { ok: false, reason: "loan_exists" };
+    user.loan = amount;
+    user.balance += amount;
+    this.#save();
+    return { ok: true, balance: user.balance, loan: user.loan };
+  }
+
+  repayLoan(jid, amount) {
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) {
+      return { ok: false, reason: "invalid_amount" };
+    }
+    const user = this.#user(jid);
+    if (user.loan === 0) return { ok: false, reason: "no_loan" };
+    if (amount > user.loan || amount > user.balance) return { ok: false, reason: "insufficient_funds" };
+    user.loan -= amount;
+    user.balance -= amount;
+    this.#save();
+    return { ok: true, balance: user.balance, loan: user.loan };
+  }
+
   leaderboard(limit = 10) {
     return Object.entries(this.data.users)
       .sort(([, a], [, b]) => b.balance - a.balance)
@@ -102,11 +192,14 @@ export class Economy {
     if (!this.data.users[jid]) {
       this.data.users[jid] = {
         balance: STARTING_BALANCE,
+        bank: 0,
+        loan: 0,
         lastDaily: 0,
         lastWork: 0,
         lastWeekly: 0,
         lastFish: 0,
         lastMine: 0,
+        lastActivities: {},
         inventory: [],
       };
       this.#save();
@@ -115,6 +208,9 @@ export class Economy {
     user.lastWeekly ??= 0;
     user.lastFish ??= 0;
     user.lastMine ??= 0;
+    user.bank ??= 0;
+    user.loan ??= 0;
+    user.lastActivities ??= {};
     return user;
   }
 
