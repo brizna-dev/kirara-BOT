@@ -20,35 +20,136 @@
 | Pesca, minería y tienda | Bola mágica y número de la suerte | Menú con banner |
 | Inventario y tabla de posiciones | Stickers desde tus imágenes | Datos guardados localmente |
 
-## 🚀 Inicio rápido
+## 🚀 Instalación
 
-**Necesitas Node.js 20 o superior y FFmpeg** (para crear stickers).
+> [!IMPORTANT]
+> Necesitas **Node.js 20 o superior**, npm y **FFmpeg** (para crear stickers). Los repositorios de algunas versiones pueden ofrecer una versión antigua de Node.js: comprueba la versión e instala una compatible desde [nodejs.org](https://nodejs.org/en/download) si hace falta.
+
+### 🐧 Elige tu distribución
+
+Los logos enlazados en esta guía identifican la familia de distribución. Para derivadas (por ejemplo, Linux Mint usa los pasos de Ubuntu; Manjaro, los de Arch), utiliza el bloque de su distribución base.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu">
+  <img src="https://img.shields.io/badge/Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white" alt="Debian">
+  <img src="https://img.shields.io/badge/Fedora-51A2DA?style=for-the-badge&logo=fedora&logoColor=white" alt="Fedora">
+  <img src="https://img.shields.io/badge/Arch%20Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white" alt="Arch Linux">
+  <img src="https://img.shields.io/badge/openSUSE-73BA25?style=for-the-badge&logo=opensuse&logoColor=white" alt="openSUSE">
+  <img src="https://img.shields.io/badge/Alpine-0D597F?style=for-the-badge&logo=alpinelinux&logoColor=white" alt="Alpine Linux">
+  <img src="https://img.shields.io/badge/Gentoo-54487A?style=for-the-badge&logo=gentoo&logoColor=white" alt="Gentoo">
+  <img src="https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=white" alt="NixOS">
+  <img src="https://img.shields.io/badge/Void%20Linux-478061?style=for-the-badge&logo=voidlinux&logoColor=white" alt="Void Linux">
+</p>
+
+#### 🟠 Debian, Ubuntu y derivadas
+
+Incluye Linux Mint, Pop!_OS y elementary OS.
 
 ```bash
-npm ci
-npm start
+sudo apt update
+sudo apt install -y git nodejs npm ffmpeg
 ```
 
-1. Escribe tu número con código de país, solo dígitos (por ejemplo, `5215512345678`).
-2. En WhatsApp, abre **Dispositivos vinculados → Vincular dispositivo → Vincular con número de teléfono**.
-3. Ingresa el código que muestra la terminal y envía `!menu` al bot.
+#### 🔵 Fedora
 
-La sesión se guarda en `auth_info_baileys/`; el saldo y el inventario, en `data/economy.json`. Haz copias privadas si quieres conservarlos.
+```bash
+sudo dnf install -y git nodejs npm ffmpeg
+```
 
-## 📱 Instalar en Termux
+#### 🔴 RHEL, Rocky Linux y AlmaLinux
 
-Instala Termux desde F-Droid o desde sus [versiones oficiales en GitHub](https://github.com/termux/termux-app/releases); evita la versión desactualizada de Google Play. Abre Termux y ejecuta:
+```bash
+sudo dnf install -y git nodejs npm
+```
+
+En estas distribuciones, FFmpeg puede requerir habilitar repositorios adicionales; sigue la [guía de RPM Fusion](https://rpmfusion.org/Configuration) para tu versión antes de instalarlo con `sudo dnf install ffmpeg`.
+
+#### 🔷 Arch Linux y derivadas
+
+Incluye Manjaro y EndeavourOS.
+
+```bash
+sudo pacman -Syu --needed git nodejs npm ffmpeg
+```
+
+#### 🦎 openSUSE
+
+```bash
+sudo zypper refresh
+sudo zypper install -y git nodejs npm ffmpeg
+```
+
+#### 🏔️ Alpine Linux
+
+Ejecuta como `root` o antepone `sudo` si está configurado.
+
+```bash
+apk update
+apk add git nodejs npm ffmpeg
+```
+
+#### 🟣 Gentoo
+
+```bash
+sudo emerge --ask dev-vcs/git net-libs/nodejs media-video/ffmpeg
+```
+
+#### ❄️ NixOS
+
+Abre un entorno temporal con las herramientas necesarias y ejecuta los pasos comunes desde esa misma terminal:
+
+```bash
+nix-shell -p git nodejs ffmpeg
+```
+
+#### ⚫ Void Linux
+
+```bash
+sudo xbps-install -S git nodejs npm ffmpeg
+```
+
+#### 📱 Android con Termux
+
+Instala Termux desde [F-Droid](https://f-droid.org/packages/com.termux/) o sus [versiones oficiales en GitHub](https://github.com/termux/termux-app/releases); evita la versión desactualizada de Google Play.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Termux-000000?style=for-the-badge&logo=android&logoColor=white" alt="Termux">
+</p>
 
 ```bash
 pkg update && pkg upgrade
-pkg install git nodejs-lts ffmpeg
-git clone https://github.com/brizna-dev/kirara-BOT.git
-cd kirara-BOT
-npm ci
-npm start
+pkg install -y git nodejs-lts ffmpeg
 ```
 
-Comprueba que `node --version` muestre Node.js 20 o superior. Sigue las instrucciones de emparejamiento de arriba. `npm start` mantiene el bot en primer plano: deja Termux abierto mientras lo uses. La sesión y los datos quedan en el directorio del proyecto; no los compartas.
+### ⚙️ Pasos comunes: descargar, configurar y arrancar
+
+1. Comprueba los requisitos. `node --version` debe mostrar `v20` o superior:
+
+   ```bash
+   node --version
+   npm --version
+   ffmpeg -version
+   ```
+
+2. Descarga el bot e instala sus dependencias:
+
+   ```bash
+   git clone https://github.com/brizna-dev/kirara-BOT.git
+   cd kirara-BOT
+   npm ci
+   ```
+
+3. Inicia el bot:
+
+   ```bash
+   npm start
+   ```
+
+4. Cuando la terminal solicite el número, escríbelo con código de país y solo dígitos (por ejemplo, `5215512345678`).
+5. En WhatsApp, abre **Dispositivos vinculados → Vincular dispositivo → Vincular con número de teléfono**.
+6. Ingresa el código que muestra la terminal y envía `!menu` al bot.
+
+En Termux, `npm start` mantiene el bot en primer plano: deja la aplicación abierta mientras lo uses. En cualquier sistema, la sesión se guarda en `auth_info_baileys/` y el saldo e inventario en `data/economy.json`. No compartas estos archivos ni el código de emparejamiento; guarda copias privadas si quieres conservarlos.
 
 ## 🎨 Crear stickers
 
