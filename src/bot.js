@@ -69,7 +69,7 @@ async function handleCommand(sock, message) {
 
   const chatJid = message.key.remoteJid;
   const senderJid = message.key.participant || chatJid;
-  if (!chatJid || !senderJid || message.key.fromMe) return;
+  if (!chatJid || !senderJid) return;
 
   const [rawCommand = "", ...args] = text.slice(PREFIX.length).trim().split(/\s+/);
   const command = rawCommand.toLowerCase();
