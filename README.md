@@ -167,7 +167,21 @@ Convierte imágenes estáticas de hasta 10 MB a WebP de 512 × 512. No convierte
 | Juegos | `!moneda` · `!dado` · `!rps piedra\|papel\|tijera` · `!8ball pregunta` · `!suerte` |
 | Utilidades | `!sticker` · `!ping` · `!hora` · `!uptime` · `!menu` |
 
-Los límites ayudan a mantener la economía equilibrada: `!daily` cada 24 h, `!weekly` cada 7 días, `!trabajar` cada minuto, `!pescar` cada 5 min y `!minar` cada 10 min.
+Hay **167 comandos nuevos y distintos**, además de los 22 comandos funcionales originales: **189 en total** (los alias `!ayuda` y `!balance` no se cuentan). `!menu` envía el catálogo completo agrupado por categoría.
+
+| Categoría | Comandos nuevos |
+|---|---|
+| Administración de grupos (20) | `!grupo` · `!miembros` · `!administradores` · `!reglas` · `!enlace` · `!renovarlink` · `!expulsar` · `!agregar` · `!promover` · `!degradar` · `!silenciar` · `!desilenciar` · `!cerrargrupo` · `!abrirgrupo` · `!cambiartema` · `!cambiardescripcion` · `!borrarmsg` · `!etiquetar` · `!todos` · `!ocultartag` |
+| Economía (20) | `!banco` · `!depositar` · `!retirar` · `!apostar` · `!vender` · `!valor` · `!empleos` · `!jornal` · `!cazar` · `!cultivar` · `!cocinar` · `!explorar` · `!reciclar` · `!construir` · `!cobrar` · `!prestamo` · `!pagarprestamo` · `!coleccion` · `!misiones` · `!logros` |
+| Juegos (40) | `!trivia` · `!adivina` · `!mayormenor` · `!parimpar` · `!ruleta` · `!sorteo` · `!verdad` · `!reto` · `!horoscopo` · `!compatibilidad` · `!elemento` · `!animal` · `!color` · `!superpoder` · `!profesion` · `!destino` · `!suertehoy` · `!frasealeatoria` · `!adivinanza` · `!acertijo` · `!capital` · `!quizmusica` · `!quizciencia` · `!quizhistoria` · `!quizcine` · `!quizdeportes` · `!quizanime` · `!quiztecnologia` · `!quiznaturaleza` · `!quizmatematicas` · `!quizidiomas` · `!quizcomida` · `!quizespacio` · `!quizvideojuegos` · `!quizliteratura` · `!quizarte` · `!quizwhatsapp` · `!quizgeografia` · `!quizmitologia` · `!elige` |
+| Texto y utilidades (35) | `!mayusculas` · `!minusculas` · `!capitalizar` · `!invertir` · `!contar` · `!palabras` · `!caracteres` · `!sinvocales` · `!soloemoji` · `!vocales` · `!consonantes` · `!repetir` · `!titulo` · `!tachado` · `!monoespacio` · `!negrita` · `!cursiva` · `!codigo` · `!cita` · `!lista` · `!numerar` · `!limpiar` · `!sinespacios` · `!abreviar` · `!rot13` · `!hex` · `!binario` · `!decimal` · `!morse` · `!sinacentos` · `!separar` · `!unir` · `!sustituir` · `!recortar` · `!duplicar` |
+| Búsqueda (19) | `!buscar` · `!buscarimagen` · `!buscarvideo` · `!buscarlibro` · `!buscarreceta` · `!buscarcancion` · `!buscarmapa` · `!buscarcodigo` · `!buscarpelicula` · `!buscarlugar` · `!buscarjuego` · `!buscararticulo` · `!buscarnoticias` · `!buscarforo` · `!buscarayuda` · `!buscarpalabra` · `!wiki` · `!definir` · `!clima` |
+| Búsqueda y multimedia (1) | `!descargarmedia` |
+| Contenido y entretenimiento (32) | `!chiste` · `!dato` · `!frase` · `!poema` · `!rima` · `!cuento` · `!motivacion` · `!consejo` · `!receta` · `!meme` · `!piropo` · `!refran` · `!curiosidad` · `!mascota` · `!nombre` · `!apodo` · `!tarjeta` · `!cumpleanos` · `!despedida` · `!saludo` · `!felicitacion` · `!fraseamor` · `!fraseamistad` · `!fraseestudio` · `!frasegym` · `!fraseprogramador` · `!fraseotaku` · `!frasepositiva` · `!microcuento` · `!adivinanza2` · `!resumen` · `!oraculo` |
+
+Los comandos para cambiar ajustes, agregar o quitar integrantes y moderar mensajes requieren que quien los use sea administrador y que el bot también tenga permisos de administrador. `!descargarmedia` solo reenvía una imagen adjunta o citada en WhatsApp, con un límite de 10 MB; no descarga contenido desde plataformas externas. `!buscar*` abre búsquedas en servicios públicos; `!wiki`, `!definir` y `!clima` consultan sus respectivos servicios públicos.
+
+Límites de economía: `!daily` cada 24 h, `!weekly` cada 7 días, `!trabajar` cada minuto, `!pescar` cada 5 min y `!minar` cada 10 min. Los encargos nuevos tienen tiempos de espera propios; `!apostar` arriesga la cantidad elegida, y los préstamos deben pagarse con `!pagarprestamo`.
 
 ## ☁️ Hosting en Google Cloud
 

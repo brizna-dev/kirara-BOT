@@ -8,6 +8,12 @@ import { stdin, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { Economy, formatDuration, parseAmount, SHOP_ITEMS } from "./economy.js";
+import {
+  executeExtraCommand,
+  EXTRA_COMMANDS,
+  TOTAL_COMMAND_COUNT,
+  UserCommandError,
+} from "./extra-commands.js";
 import { createSticker } from "./stickers.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -30,6 +36,18 @@ ${PREFIX}8ball pregunta · ${PREFIX}suerte
 ${PREFIX}sticker (imagen o respuesta)
 ${PREFIX}ping · ${PREFIX}perfil · ${PREFIX}hora · ${PREFIX}uptime
 ${PREFIX}menu`;
+
+const COMMANDS_BY_CATEGORY = Object.entries(EXTRA_COMMANDS).reduce((groups, [name, entry]) => {
+  groups[entry.category] ??= [];
+  groups[entry.category].push(name);
+  return groups;
+}, {});
+const FULL_MENU = `📚 *Catálogo ampliado: ${TOTAL_COMMAND_COUNT} comandos funcionales*
+${Object.entries(COMMANDS_BY_CATEGORY)
+    .map(([category, commands]) => `\n*${category}*\n${commands.map((name) => `${PREFIX}${name}`).join(" · ")}`)
+    .join("\n")}
+
+Usa cada comando con ${PREFIX} delante.`;
 
 const EIGHT_BALL = [
   "Sí, definitivamente ✨",
@@ -69,15 +87,20 @@ async function handleCommand(sock, message) {
 
   const chatJid = message.key.remoteJid;
   const senderJid = message.key.participant || chatJid;
-  if (!chatJid || !senderJid || message.key.fromMe) return;
+  if (!chatJid || !senderJid) return;
 
   const [rawCommand = "", ...args] = text.slice(PREFIX.length).trim().split(/\s+/);
   const command = rawCommand.toLowerCase();
   const name = senderName(message, senderJid);
   let reply;
+  let commandMentions;
 
   if (command === "menu" || command === "ayuda") {
-    await sock.sendMessage(chatJid, { image: MENU_BANNER, caption: MENU }, { quoted: message });
+    await sock.sendMessage(chatJid, {
+      image: MENU_BANNER,
+      caption: `${MENU}\n\n📚 Catálogo ampliado: ${TOTAL_COMMAND_COUNT} comandos funcionales. Enseguida envío la lista completa.`,
+    }, { quoted: message });
+    await sock.sendMessage(chatJid, { text: FULL_MENU }, { quoted: message });
     return;
   }
 
@@ -226,15 +249,32 @@ async function handleCommand(sock, message) {
       await sock.sendMessage(chatJid, { sticker }, { quoted: message });
       return;
     }
-    default:
-      reply = `No conozco ese comando. Escribe ${PREFIX}menu.`;
+    default: {
+      const result = await executeExtraCommand(command, {
+        sock,
+        message,
+        args,
+        senderJid,
+        chatJid,
+        economy,
+      });
+      if (result === undefined) {
+        reply = `No conozco ese comando. Escribe ${PREFIX}menu.`;
+      } else if (typeof result === "string") {
+        reply = result;
+      } else {
+        reply = result.text;
+        commandMentions = result.mentions ?? [];
+      }
+      break;
+    }
   }
 
-  const mentions = command === "transferir"
+  const mentions = commandMentions ?? (command === "transferir"
     ? [message.message?.extendedTextMessage?.contextInfo?.mentionedJid?.[0]].filter(Boolean)
     : command === "top"
       ? economy.leaderboard().map((entry) => entry.jid)
-      : [];
+      : []);
   await sock.sendMessage(chatJid, { text: reply, mentions }, { quoted: message });
 }
 
@@ -292,8 +332,11 @@ async function startBot() {
       } catch (error) {
         console.error("Error procesando mensaje:", error);
         const chatJid = message.key.remoteJid;
-        if (chatJid && !message.key.fromMe) {
-          await sock.sendMessage(chatJid, { text: "Ocurrió un error procesando ese comando." });
+        if (chatJid) {
+          const text = error instanceof UserCommandError
+            ? error.message
+            : "Ocurrió un error procesando ese comando.";
+          await sock.sendMessage(chatJid, { text });
         }
       }
     }
